@@ -8,11 +8,20 @@ If your website hosting service supports Docker images and container hosting, th
 FROM deloo/markdown-docs AS builder
 
 COPY . /home/src # Copies documentation files
-ENV WORKSPACE=/home
+ENV WORKSPACE=/home/src
 ENV PRIMARY_COLOR=indigo
 ENV SECONDARY_COLOR=indigo
 ENV ICON=library
-RUN makedocs "src" "dst"
+
+# Variables for GitHub edit links
+ARG GITHUB_SERVER_URL
+ENV GITHUB_SERVER_URL=${GITHUB_SERVER_URL}
+ARG GITHUB_REPOSITORY
+ENV GITHUB_REPOSITORY=${GITHUB_REPOSITORY}
+ARG GITHUB_REF
+ENV GITHUB_REF=${GITHUB_REF}
+
+RUN makedocs "." "dst"
 
 FROM quay.io/oauth2-proxy/oauth2-proxy
 
@@ -27,9 +36,11 @@ ENV OAUTH2_PROXY_HTTP_ADDRESS=:8080
 ENV OAUTH2_PROXY_HTTPS_ADDRESS=:443
 # Work in progress https://oauth2-proxy.github.io/oauth2-proxy/docs/configuration/overview
 
-COPY --from=builder /home/dst /var/www/static/
+COPY --from=builder /home/src/dst /var/www/static/
 ```
 
 This configuration will require users to login with their GitHub account to check their organization membership, through the safe and secure OAuth 2.0 protocol. Enjoy!
+
+*Ps. In order to pass the github variables you need to run `docker build` with `--build-arg GITHUB_SERVER_URL --build-arg GITHUB_REPOSITORY --build-arg GITHUB_REF` inside a GitHub Actions CI or else you will need to artificially set them.*
 
 *Ps. Tested with Azure Webapp service.*
