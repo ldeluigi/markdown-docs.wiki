@@ -43,4 +43,4 @@ This configuration will require users to login with their GitHub account to chec
 
 *Ps. In order to pass the github variables you need to run `docker build` with `--build-arg GITHUB_SERVER_URL --build-arg GITHUB_REPOSITORY --build-arg GITHUB_REF` inside a GitHub Actions CI or else you will need to artificially set them.*
 
-*Ps. Tested with Azure Webapp service.*
+*Pps. Tested with Azure Webapp service.*
